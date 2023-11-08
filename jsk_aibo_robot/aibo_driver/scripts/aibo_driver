@@ -1,0 +1,288 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+import rospy
+import logging
+import actionlib
+from std_msgs.msg import Header
+from aibo_driver.msg import *
+
+import json
+import os
+import traceback
+import sys
+import time
+import pprint as pp
+try:
+    from urllib.error import HTTPError
+    import urllib.request as urllib
+except:
+    from urllib2 import HTTPError
+    import urllib2 as urllib
+
+headers = {
+'Authorization': 'See https://developer.aibo.com/jp/docs#%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E5%8F%96%E5%BE%97 to obtain AccessToken',
+}
+
+BASE_PATH = 'https://public.api.aibo.com/v1'
+DEVICE_ID = "See https://developer.aibo.com/jp/docs#deviceid-%E3%81%AE%E5%8F%96%E5%BE%97 to obtain deviceId"
+PERIODIC_TIME = 60
+TIME_OUT_LIMIT = 20
+INTERVAL = 5
+
+CognitionAPI = [#'biting_status', 'body_touched_status', 'found_objects_status',
+                'hungry_status', 'name_called_status', 'paw_pads_status',
+                'posture_status', 'sleepy_status', 'voice_command_status']
+# CognitionAPI = ['biting_status', 'body_touched_status']
+
+class AiboDriver():
+
+    def __init__(self):
+        # https://developer.aibo.com/jp/docs#bitingstatus
+        self.pub_biting_status = rospy.Publisher('biting_status', BitingStatus, queue_size=10)
+
+        # https://developer.aibo.com/jp/docs#bodytouchedstatus
+        self.pub_body_touched_status = rospy.Publisher('body_touched_status', BodyTouchedStatus, queue_size=10)
+
+        # https://developer.aibo.com/jp/docs#foundobjectsstatus
+        self.pub_found_objects_status = rospy.Publisher('found_object_status', FoundObjectsStatus, queue_size=10)
+        
+        # https://developer.aibo.com/jp/docs#hungrystatus
+        self.pub_hungry_status = rospy.Publisher('hungry_status', HungryStatus, queue_size=10)
+        
+        # https://developer.aibo.com/jp/docs#namecalledstatus
+        self.pub_name_called_status = rospy.Publisher('name_called_status', NameCalledStatus, queue_size=10)
+        
+        # https://developer.aibo.com/jp/docs#pawpadsstatus
+        self.pub_paw_pads_status = rospy.Publisher('paw_pads_status', PawPadsStatus, queue_size=10)
+
+        # https://developer.aibo.com/jp/docs#posturestatus
+        self.pub_posture_status = rospy.Publisher('posture_status', PostureStatus, queue_size=10)
+        
+        # https://developer.aibo.com/jp/docs#sleepystatus
+        self.pub_sleepy_status = rospy.Publisher('sleepy_status', SleepyStatus, queue_size=10)
+        
+        # https://developer.aibo.com/jp/docs#voicecommandstatus
+        self.pub_voice_command_status = rospy.Publisher('voice_command_stauts', VoiceCommandStatus, queue_size=10)
+
+        self.execution_ids = []
+        self.status_results = {}
+        self.last_post_called = rospy.Time()
+        self.last_get_called = rospy.Time()
+
+    def post_all_cognition_api(self):
+        self.execution_ids = []
+        for cognition_api in CognitionAPI:
+            rospy.loginfo("send {}".format(cognition_api))
+
+            result = self.post_api(cognition_api)
+            rospy.logdebug("post_api({}) : {}".format(cognition_api, result))
+            self.execution_ids.append((cognition_api, result["executionId"]))
+        self.last_post_called = rospy.Time.now()
+
+    def post_api(self, api_name, arguments=""):
+        post_url = BASE_PATH + '/devices/' + DEVICE_ID + '/capabilities/' + api_name + '/execute'
+        if arguments == "":
+            data = "{}"
+        else:
+            data = '{"arguments":' + arguments + '}'
+
+        # POST API
+        req = urllib.Request(post_url, data.encode(), headers=headers)
+        # https://stackoverflow.com/questions/30627937/traceback-attributeerroraddinfourl-instance-has-no-attribute-exit
+        res = urllib.urlopen(req)
+        response = res.read()
+        post_result = json.loads(response)
+        return post_result
+
+    def get_result(self, execution_id):
+        # Get Result of API execution
+        get_result_url = BASE_PATH + '/executions/' + execution_id
+
+        req = urllib.Request(get_result_url, headers=headers)
+        res = urllib.urlopen(req)
+        response = res.read()
+        get_result = json.loads(response)
+        get_status = get_result["status"]
+        return get_result
+
+    def publish(self, cognition_api, result):
+        print(cognition_api, result)
+        header = Header(stamp=rospy.Time.now())
+        if cognition_api in result:
+            status = result[cognition_api]
+        else:
+            status = None
+        print(status)
+        body_part = {'belly' : BodyTouchedStatus.STATUS_BELLY,
+                     'body'  : BodyTouchedStatus.STATUS_BODY,
+                     'chin'  : BodyTouchedStatus.STATUS_CHIN,
+                     'head'  : BodyTouchedStatus.STATUS_HEAD}
+        name = {'aibo'             : FoundObjects.NAME_AIBO,
+                'aibone'           : FoundObjects.NAME_AIBONE,
+                'charging_station' : FoundObjects.NAME_CHARGING_STATION,
+                'dice'             : FoundObjects.NAME_DICE,
+                'person'           : FoundObjects.NAME_PERSON,
+                'pnckball'         : FoundObjects.NAME_PINKBALL}
+        distance = {'near'   : FoundObjects.DISTANCE_NEAR,
+                    'middle' : FoundObjects.DISTANCE_MIDDLE,
+                    'far'    : FoundObjects.DISTANCE_FAR}
+        direction = {'front'       : FoundObjects.DIRECTION_FRONT,
+                     'right_front' : FoundObjects.DIRECTION_RIGHT_FRONT,
+                     'right'       : FoundObjects.DIRECTION_RIGHT,
+                     'right_back'  : FoundObjects.DIRECTION_RIGHT_BACK,
+                     'left_front'  : FoundObjects.DIRECTION_LEFT_FRONT,
+                     'left'        : FoundObjects.DIRECTION_LEFT,
+                     'left_back'   : FoundObjects.DIRECTION_LEFT_BACK,
+                     'back'        : FoundObjects.DIRECTION_BACK}
+        energy = {'satisfied' : HungryStatus.ENERGY_SATISFIED,
+                  'eating'    : HungryStatus.ENERGY_EATING,
+                  'enough'    : HungryStatus.ENERGY_ENOUGH,
+                  'hungry'    : HungryStatus.ENERGY_HUNGRY,
+                  'famished'  : HungryStatus.ENERGY_FAMISHED}
+        posture = {'charge'     : PostureStatus.STATUS_CHARGE,
+                   'down'       : PostureStatus.STATUS_DOWN,
+                   'lifting_up' : PostureStatus.STATUS_LIFTING_UP,
+                   'liftup'     : PostureStatus.STATUS_LIFTUP,
+                   'playing'    : PostureStatus.STATUS_PLAYING,
+                   'relaxed'    : PostureStatus.STATUS_RELAXED,
+                   'sit'        : PostureStatus.STATUS_SIT,
+                   'sleep'      : PostureStatus.STATUS_SLEEP,
+                   'stand'      : PostureStatus.STATUS_STAND,
+                   'unknown'    : PostureStatus.STATUS_UNKNOWN,
+                   'walking'    : PostureStatus.STATUS_WALKING}
+        sleepy = {'no_sleepy'  : SleepyStatus.STATUS_NO_SLEEPY,
+                  'boring'     : SleepyStatus.STATUS_BORING,
+                  'sleepy'     : SleepyStatus.STATUS_SLEEPY,
+                  'very_seepy' : SleepyStatus.STATUS_VERY_SLEEPY}
+        if cognition_api == 'biting_status':
+            self.pub_biting_status.publish(BitingStatus(header=header,
+                                                        status=status['biting']))
+        elif cognition_api == 'body_touched_status':
+            if status == None:
+                body_status = BodyTouchedStatus.STATUS_NONE
+            else:
+                body_status = body_part[status['body_part']]
+            self.pub_body_touched_status.publish(BodyTouchedStatus(header=header,
+                                                                   status=body_status))
+        elif cognition_api == 'found_objects_status':
+            objects_status = [FoundObjects(name=name[state['name']],
+                                           visible=state['visible'],
+                                           distance=distance[state['distance']],
+                                           direction=direction[state['direction']]) for state in status]
+            self.pub_found_objects_status.publish(FoundObjectsStatus(header=header,
+                                                                     status=objects_status))
+        elif cognition_api == 'hungry_status':
+            self.pub_hungry_status.publish(HungryStatus(header=header,
+                                                        energy=energy[status['energy']]))
+        elif cognition_api == 'name_called_status':
+            if status != None:
+                self.pub_name_called_status.publish(NameCalledStatus(header=header,
+                                                                     called=status['called'],
+                                                                     angle=status['angle'],
+                                                                     direction=direction[status['direction']]))
+        elif cognition_api ==  'paw_pads_status':
+            self.pub_paw_pads_status.publish(PawPadsStatus(header=header,
+                                                           front_right_pressed=status['front_right_pressed'],
+                                                           front_right_pressed_sec=status['front_right_pressed_sec'],
+                                                           back_right_pressed=status['back_right_pressed'],
+                                                           back_right_pressed_sec=status['back_right_pressed_sec'],
+                                                           front_left_pressed=status['front_left_pressed'],
+                                                           front_left_pressed_sec=status['front_left_pressed_sec'],
+                                                           back_left_pressed=status['back_left_pressed'],
+                                                           back_left_pressed_sec=status['back_left_pressed_sec']))
+        elif cognition_api == 'posture_status':
+            self.pub_posture_status.publish(PostureStatus(header=header,
+                                                          status=posture[status['body']]))
+        elif cognition_api == 'sleepy_status':
+            self.pub_sleepy_status.publish(SleepyStatus(header=header,
+                                                        status=sleepy[status['status']]))
+        elif cognition_api ==  'voice_command_status':
+            if status != None:
+                self.pub_voice_command_status.publish(VoiceCommandStatus(header=header,
+                                                                         command=status['command'],
+                                                                         angle=status['voiceAngle'],
+                                                                         direction=direction[status['voiceDirection']]))
+        else:
+            rospy.logerr("Could not found {} publishers".format(cognition_api))
+
+    def once(self):
+        try:
+            post_elapsed_time = (rospy.Time.now() - self.last_post_called).to_sec()
+            get_elapsed_time = (rospy.Time.now() - self.last_get_called).to_sec()
+
+            # post CognitionAPI every 60 seconds
+            if post_elapsed_time > PERIODIC_TIME:
+                self.post_all_cognition_api()
+                rospy.logdebug(self.execution_ids)
+                self.last_post_called = rospy.Time.now()
+                return
+
+            # stop querying after 20 sec
+            if post_elapsed_time > TIME_OUT_LIMIT:
+                for execution_id in self.execution_ids:
+                    rospy.logerr("API ({}) did not respond within {} sec".format(execution_id, TIME_OUT_LIMIT))
+                if len(self.execution_ids) > 0:
+                    rospy.loginfo(pp.pformat(self.status_results))
+                self.execution_ids = []
+                return
+
+            # call get_result need at lesast 5 sec interval
+            if get_elapsed_time < INTERVAL:
+                rospy.logdebug("skip getting result for {}".format([x for x,y in self.execution_ids]))
+                return
+
+            for cognition_api, execution_id in self.execution_ids:
+                result = self.get_result(execution_id)
+                rospy.logdebug("get_result({}) : {}".format(execution_id, result))
+                # remove execution_id from execution_ids
+                if result['status'] == "SUCCEEDED":
+                    self.status_results.update({cognition_api : result['result']})
+                    rospy.loginfo("{} : {}".format(cognition_api, result['result']))
+                    if len(self.execution_ids) == 1:
+                        rospy.loginfo(pp.pformat(self.status_results))
+                    self.execution_ids.remove((cognition_api, execution_id))
+                    self.publish(cognition_api, result['result'])
+                elif result['status'] == "FAILED":
+                    rospy.logerr("{} : {}".format(cognition_api, result))
+                #
+                self.last_get_called = rospy.Time.now()
+
+        except HTTPError as e:
+            if e.code == 429:
+                # https://developer.aibo.com/jp/docs#aibo-web-api-%E3%81%AE%E3%83%AC%E3%83%BC%E3%83%88%E5%88%B6%E9%99%90
+                rospy.logerr("{} : aibo web API has a limit of 1000 request per hour".format(e))
+                rospy.sleep(rospy.Duration(60.0))
+            else:
+                rospy.logerr("{}".format(e))
+        except Exception as e:
+            rospy.logerr(e)
+            rospy.logerr(traceback.format_exc())
+
+        # rospy.logdebug("exeution_ids : {}".format(self.execution_ids))
+        # rospy.logdebug("status_results : {}".format(self.status_results))
+        return
+
+
+if __name__ == '__main__':
+    try:
+        rospy.init_node('aibo_driver', anonymous=True)
+        json_file = rospy.get_param("~aibo_credentials_json", None)
+        print(json_file)
+        with open(json_file, 'rb') as f:
+            aibo_credentials_json = json.load(f)
+            headers.update({'Authorization': 'Bearer ' + aibo_credentials_json['API_TOKEN']})
+            DEVICE_ID=aibo_credentials_json['DEVICE_ID']
+
+        logger = logging.getLogger('rosout')
+        logger.setLevel(rospy.impl.rosout._rospy_to_logging_levels[rospy.DEBUG])
+
+        driver = AiboDriver()
+
+        rate = rospy.Rate(1) # 1hz
+        while not rospy.is_shutdown():
+            driver.once()
+            rate.sleep()
+
+    except rospy.ROSInterruptException:
+        pass

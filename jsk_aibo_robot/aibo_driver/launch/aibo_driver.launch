@@ -1,0 +1,8 @@
+<launch>
+  <arg name="aibo_credentials_json" default="$(find aibo_driver)/auth/aibo_credentials.json" />
+
+  <node pkg="aibo_driver" type="aibo_driver" name="aibo_driver" >
+    <param name="aibo_credentials_json" value="$(arg aibo_credentials_json)" />
+  </node>
+
+</launch>
