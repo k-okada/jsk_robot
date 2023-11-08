@@ -1,0 +1,11 @@
+- git:
+    local-name: aibo_status
+    uri: https://gitlab.jsk.imi.i.u-tokyo.ac.jp/ichikura/aibo_status
+- git:
+    local-name: i2c_device_ros
+    uri: https://github.com/Brazilian-Institute-of-Robotics/i2c_device_ros
+    version: 41e8d57067df
+- git:
+    local-name: mpu6050_driver
+    uri: https://github.com/Brazilian-Institute-of-Robotics/mpu6050_driver
+    version: 1826c1435d4d

@@ -3,8 +3,7 @@
 
 import rospy
 import logging
-import actionlib
-from std_msgs.msg import Header
+from std_msgs.msg import Header, Empty
 from aibo_driver.msg import *
 
 import json
@@ -26,11 +25,11 @@ headers = {
 
 BASE_PATH = 'https://public.api.aibo.com/v1'
 DEVICE_ID = "See https://developer.aibo.com/jp/docs#deviceid-%E3%81%AE%E5%8F%96%E5%BE%97 to obtain deviceId"
-PERIODIC_TIME = 60
+PERIODIC_TIME = 120
 TIME_OUT_LIMIT = 20
 INTERVAL = 5
 
-CognitionAPI = [#'biting_status', 'body_touched_status', 'found_objects_status',
+CognitionAPI = ['biting_status', 'body_touched_status', 'found_objects_status',
                 'hungry_status', 'name_called_status', 'paw_pads_status',
                 'posture_status', 'sleepy_status', 'voice_command_status']
 # CognitionAPI = ['biting_status', 'body_touched_status']
@@ -39,38 +38,53 @@ class AiboDriver():
 
     def __init__(self):
         # https://developer.aibo.com/jp/docs#bitingstatus
-        self.pub_biting_status = rospy.Publisher('biting_status', BitingStatus, queue_size=10)
+        self.pub_biting_status = rospy.Publisher('~biting_status', BoolStatus, queue_size=10)
 
         # https://developer.aibo.com/jp/docs#bodytouchedstatus
-        self.pub_body_touched_status = rospy.Publisher('body_touched_status', BodyTouchedStatus, queue_size=10)
+        self.pub_body_touched_status = rospy.Publisher('~body_touched_status', StringStatus, queue_size=10)
 
         # https://developer.aibo.com/jp/docs#foundobjectsstatus
-        self.pub_found_objects_status = rospy.Publisher('found_object_status', FoundObjectsStatus, queue_size=10)
+        self.pub_found_objects_status = rospy.Publisher('~found_objects_status', ObjectStatusArray, queue_size=10)
         
         # https://developer.aibo.com/jp/docs#hungrystatus
-        self.pub_hungry_status = rospy.Publisher('hungry_status', HungryStatus, queue_size=10)
+        self.pub_hungry_status = rospy.Publisher('~hungry_status', StringStatus, queue_size=10)
         
         # https://developer.aibo.com/jp/docs#namecalledstatus
-        self.pub_name_called_status = rospy.Publisher('name_called_status', NameCalledStatus, queue_size=10)
+        self.pub_name_called_status = rospy.Publisher('~name_called_status', ObjectStatus, queue_size=10)
         
         # https://developer.aibo.com/jp/docs#pawpadsstatus
-        self.pub_paw_pads_status = rospy.Publisher('paw_pads_status', PawPadsStatus, queue_size=10)
+        self.pub_paw_pads_status = rospy.Publisher('~paw_pads_status', PawPadsStatus, queue_size=10)
 
         # https://developer.aibo.com/jp/docs#posturestatus
-        self.pub_posture_status = rospy.Publisher('posture_status', PostureStatus, queue_size=10)
+        self.pub_posture_status = rospy.Publisher('~posture_status', StringStatus, queue_size=10)
         
         # https://developer.aibo.com/jp/docs#sleepystatus
-        self.pub_sleepy_status = rospy.Publisher('sleepy_status', SleepyStatus, queue_size=10)
+        self.pub_sleepy_status = rospy.Publisher('~sleepy_status', StringStatus, queue_size=10)
         
         # https://developer.aibo.com/jp/docs#voicecommandstatus
-        self.pub_voice_command_status = rospy.Publisher('voice_command_stauts', VoiceCommandStatus, queue_size=10)
+        self.pub_voice_command_status = rospy.Publisher('~voice_command_status', ObjectStatus, queue_size=10)
+
+        self.sub_trigger = rospy.Subscriber('~trigger', Empty, self.trigger)
 
         self.execution_ids = []
         self.status_results = {}
         self.last_post_called = rospy.Time()
         self.last_get_called = rospy.Time()
 
+    def trigger(self, msg):
+        rospy.logdebug("trigger called")
+        # checkif we already stop querying after 20 sec
+        post_elapsed_time = (rospy.Time.now() - self.last_post_called).to_sec()
+        if post_elapsed_time > TIME_OUT_LIMIT:
+            # force set last_post_called
+            self.last_post_called = rospy.Time.now() - rospy.Duration.from_sec(PERIODIC_TIME)
+            rospy.logdebug("Force set last post called to {} sec ago".format(
+                (rospy.Time.now() - self.last_post_called).to_sec()))
+        else:
+            rospy.logdebug("We're querying robot status...")
+
     def post_all_cognition_api(self):
+        self.status_results = {}
         self.execution_ids = []
         for cognition_api in CognitionAPI:
             rospy.loginfo("send {}".format(cognition_api))
@@ -113,74 +127,30 @@ class AiboDriver():
             status = result[cognition_api]
         else:
             status = None
-        print(status)
-        body_part = {'belly' : BodyTouchedStatus.STATUS_BELLY,
-                     'body'  : BodyTouchedStatus.STATUS_BODY,
-                     'chin'  : BodyTouchedStatus.STATUS_CHIN,
-                     'head'  : BodyTouchedStatus.STATUS_HEAD}
-        name = {'aibo'             : FoundObjects.NAME_AIBO,
-                'aibone'           : FoundObjects.NAME_AIBONE,
-                'charging_station' : FoundObjects.NAME_CHARGING_STATION,
-                'dice'             : FoundObjects.NAME_DICE,
-                'person'           : FoundObjects.NAME_PERSON,
-                'pnckball'         : FoundObjects.NAME_PINKBALL}
-        distance = {'near'   : FoundObjects.DISTANCE_NEAR,
-                    'middle' : FoundObjects.DISTANCE_MIDDLE,
-                    'far'    : FoundObjects.DISTANCE_FAR}
-        direction = {'front'       : FoundObjects.DIRECTION_FRONT,
-                     'right_front' : FoundObjects.DIRECTION_RIGHT_FRONT,
-                     'right'       : FoundObjects.DIRECTION_RIGHT,
-                     'right_back'  : FoundObjects.DIRECTION_RIGHT_BACK,
-                     'left_front'  : FoundObjects.DIRECTION_LEFT_FRONT,
-                     'left'        : FoundObjects.DIRECTION_LEFT,
-                     'left_back'   : FoundObjects.DIRECTION_LEFT_BACK,
-                     'back'        : FoundObjects.DIRECTION_BACK}
-        energy = {'satisfied' : HungryStatus.ENERGY_SATISFIED,
-                  'eating'    : HungryStatus.ENERGY_EATING,
-                  'enough'    : HungryStatus.ENERGY_ENOUGH,
-                  'hungry'    : HungryStatus.ENERGY_HUNGRY,
-                  'famished'  : HungryStatus.ENERGY_FAMISHED}
-        posture = {'charge'     : PostureStatus.STATUS_CHARGE,
-                   'down'       : PostureStatus.STATUS_DOWN,
-                   'lifting_up' : PostureStatus.STATUS_LIFTING_UP,
-                   'liftup'     : PostureStatus.STATUS_LIFTUP,
-                   'playing'    : PostureStatus.STATUS_PLAYING,
-                   'relaxed'    : PostureStatus.STATUS_RELAXED,
-                   'sit'        : PostureStatus.STATUS_SIT,
-                   'sleep'      : PostureStatus.STATUS_SLEEP,
-                   'stand'      : PostureStatus.STATUS_STAND,
-                   'unknown'    : PostureStatus.STATUS_UNKNOWN,
-                   'walking'    : PostureStatus.STATUS_WALKING}
-        sleepy = {'no_sleepy'  : SleepyStatus.STATUS_NO_SLEEPY,
-                  'boring'     : SleepyStatus.STATUS_BORING,
-                  'sleepy'     : SleepyStatus.STATUS_SLEEPY,
-                  'very_seepy' : SleepyStatus.STATUS_VERY_SLEEPY}
         if cognition_api == 'biting_status':
-            self.pub_biting_status.publish(BitingStatus(header=header,
-                                                        status=status['biting']))
+            self.pub_biting_status.publish(BoolStatus(header=header,
+                                                      status=status['biting']))
         elif cognition_api == 'body_touched_status':
             if status == None:
-                body_status = BodyTouchedStatus.STATUS_NONE
-            else:
-                body_status = body_part[status['body_part']]
-            self.pub_body_touched_status.publish(BodyTouchedStatus(header=header,
-                                                                   status=body_status))
+                status = {'body_part': 'none'}
+            self.pub_body_touched_status.publish(StringStatus(header=header,
+                                                              status=status['body_part']))
         elif cognition_api == 'found_objects_status':
-            objects_status = [FoundObjects(name=name[state['name']],
+            objects_status = [ObjectStatus(name=state['name'],
                                            visible=state['visible'],
-                                           distance=distance[state['distance']],
-                                           direction=direction[state['direction']]) for state in status]
-            self.pub_found_objects_status.publish(FoundObjectsStatus(header=header,
-                                                                     status=objects_status))
+                                           distance=state['distance'],
+                                           direction=state['direction']) for state in status]
+            self.pub_found_objects_status.publish(ObjectStatusArray(header=header,
+                                                                    status=objects_status))
         elif cognition_api == 'hungry_status':
-            self.pub_hungry_status.publish(HungryStatus(header=header,
-                                                        energy=energy[status['energy']]))
+            self.pub_hungry_status.publish(StringStatus(header=header,
+                                                        status=status['energy']))
         elif cognition_api == 'name_called_status':
             if status != None:
-                self.pub_name_called_status.publish(NameCalledStatus(header=header,
-                                                                     called=status['called'],
-                                                                     angle=status['angle'],
-                                                                     direction=direction[status['direction']]))
+                self.pub_name_called_status.publish(ObjectStatus(header=header,
+                                                                 called=status['called'],
+                                                                 angle=status['angle'],
+                                                                 direction=status['direction']))
         elif cognition_api ==  'paw_pads_status':
             self.pub_paw_pads_status.publish(PawPadsStatus(header=header,
                                                            front_right_pressed=status['front_right_pressed'],
@@ -192,17 +162,17 @@ class AiboDriver():
                                                            back_left_pressed=status['back_left_pressed'],
                                                            back_left_pressed_sec=status['back_left_pressed_sec']))
         elif cognition_api == 'posture_status':
-            self.pub_posture_status.publish(PostureStatus(header=header,
-                                                          status=posture[status['body']]))
+            self.pub_posture_status.publish(StringStatus(header=header,
+                                                         status=status['body']))
         elif cognition_api == 'sleepy_status':
-            self.pub_sleepy_status.publish(SleepyStatus(header=header,
-                                                        status=sleepy[status['status']]))
+            self.pub_sleepy_status.publish(StringStatus(header=header,
+                                                        status=status['status']))
         elif cognition_api ==  'voice_command_status':
             if status != None:
-                self.pub_voice_command_status.publish(VoiceCommandStatus(header=header,
-                                                                         command=status['command'],
-                                                                         angle=status['voiceAngle'],
-                                                                         direction=direction[status['voiceDirection']]))
+                self.pub_voice_command_status.publish(ObjectStatus(header=header,
+                                                                   command=status['command'],
+                                                                   angle=status['voiceAngle'],
+                                                                   direction=status['voiceDirection']))
         else:
             rospy.logerr("Could not found {} publishers".format(cognition_api))
 

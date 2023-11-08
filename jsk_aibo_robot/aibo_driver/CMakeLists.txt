@@ -13,8 +13,8 @@ catkin_python_setup()
 ## Generate messages in the 'msg' folder
 add_message_files(
   FILES
-  BitingStatus.msg BodyTouchedStatus.msg FoundObjects.msg FoundObjectsStatus.msg HungryStatus.msg
-  NameCalledStatus.msg PawPadsStatus.msg PostureStatus.msg SleepyStatus.msg VoiceCommandStatus.msg
+  BoolStatus.msg StringStatus.msg
+  ObjectStatus.msg ObjectStatusArray.msg PawPadsStatus.msg
 )
 
 ## Generate added messages and services with any dependencies listed here
