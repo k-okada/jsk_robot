@@ -25,12 +25,13 @@ headers = {
 
 BASE_PATH = 'https://public.api.aibo.com/v1'
 DEVICE_ID = "See https://developer.aibo.com/jp/docs#deviceid-%E3%81%AE%E5%8F%96%E5%BE%97 to obtain deviceId"
-PERIODIC_TIME = 120
+PERIODIC_TIME = 180
 TIME_OUT_LIMIT = 20
 INTERVAL = 5
 
-CognitionAPI = ['biting_status', 'body_touched_status', 'found_objects_status',
-                'hungry_status', 'name_called_status', 'paw_pads_status',
+CognitionAPI = ['hungry_status',
+                'biting_status', 'body_touched_status', 'found_objects_status',
+                'name_called_status', 'paw_pads_status',
                 'posture_status', 'sleepy_status', 'voice_command_status']
 # CognitionAPI = ['biting_status', 'body_touched_status']
 
@@ -68,8 +69,10 @@ class AiboDriver():
 
         self.execution_ids = []
         self.status_results = {}
-        self.last_post_called = rospy.Time()
-        self.last_get_called = rospy.Time()
+
+        # call first post
+        self.last_post_called = rospy.Time.now() - rospy.Duration.from_sec(PERIODIC_TIME)
+        self.last_get_called = rospy.Time.now() - rospy.Duration.from_sec(PERIODIC_TIME)
 
     def trigger(self, msg):
         rospy.logdebug("trigger called")
@@ -83,16 +86,13 @@ class AiboDriver():
         else:
             rospy.logdebug("We're querying robot status...")
 
-    def post_all_cognition_api(self):
-        self.status_results = {}
-        self.execution_ids = []
-        for cognition_api in CognitionAPI:
+    def post_cognition_apis(self, cognition_apis):
+        for cognition_api in cognition_apis:
             rospy.loginfo("send {}".format(cognition_api))
-
             result = self.post_api(cognition_api)
             rospy.logdebug("post_api({}) : {}".format(cognition_api, result))
             self.execution_ids.append((cognition_api, result["executionId"]))
-        self.last_post_called = rospy.Time.now()
+
 
     def post_api(self, api_name, arguments=""):
         post_url = BASE_PATH + '/devices/' + DEVICE_ID + '/capabilities/' + api_name + '/execute'
@@ -180,11 +180,15 @@ class AiboDriver():
         try:
             post_elapsed_time = (rospy.Time.now() - self.last_post_called).to_sec()
             get_elapsed_time = (rospy.Time.now() - self.last_get_called).to_sec()
+            rospy.logdebug("once : post elapsed {} sec, get elapsed {} sec".format(post_elapsed_time, get_elapsed_time))
 
             # post CognitionAPI every 60 seconds
+            # if CognitinoAPI[0] is not respond within TIME_OUT_LIMIT, then skip entire API call
             if post_elapsed_time > PERIODIC_TIME:
-                self.post_all_cognition_api()
-                rospy.logdebug(self.execution_ids)
+                # call first api
+                self.status_results = {}
+                self.execution_ids = []
+                self.post_cognition_apis(CognitionAPI[0:1])
                 self.last_post_called = rospy.Time.now()
                 return
 
@@ -195,6 +199,11 @@ class AiboDriver():
                 if len(self.execution_ids) > 0:
                     rospy.loginfo(pp.pformat(self.status_results))
                 self.execution_ids = []
+                return
+
+             # if we receive response, then send all api
+            if len(self.execution_ids) == 0 and len(self.status_results) == 1:
+                self.post_cognition_apis(CognitionAPI[1:])
                 return
 
             # call get_result need at lesast 5 sec interval
@@ -238,7 +247,6 @@ if __name__ == '__main__':
     try:
         rospy.init_node('aibo_driver', anonymous=True)
         json_file = rospy.get_param("~aibo_credentials_json", None)
-        print(json_file)
         with open(json_file, 'rb') as f:
             aibo_credentials_json = json.load(f)
             headers.update({'Authorization': 'Bearer ' + aibo_credentials_json['API_TOKEN']})

@@ -1,0 +1,88 @@
+<launch>
+  <arg name="aibo_credentials_json" default="$(find aibo_driver)/auth/aibo_credentials.json" />
+  <arg name="openai_credentials_json" default="$(find aibo_driver)/auth/openai_credentials.json" />
+  <arg name="google_credentials_json" default="$(find aibo_driver)/auth/jsk-aibo-37d42e158287.json" />
+  <arg name="gdrive_credentials_yaml" default="$(find aibo_driver)/auth/pydrive_settings.yaml" />
+  <param name="robot/name" value="aibo" />
+
+  <include file="$(find aibo_driver)/launch/aibo_driver.launch" />
+
+  <include file="$(find aibo_driver)/launch/camera.launch" />
+
+  <include file="$(find jsk_robot_startup)/launch/lifelog.launch" >
+    <arg name="logger_save_action" value="false" />
+    <arg name="logger_save_smach" value="false" />
+    <arg name="logger_save_faces" value="false" />
+    <arg name="logger_save_dialogflow" value="false" />
+    <arg name="logger_save_google_chat" value="false" />
+    <arg name="logger_save_video_to_scene" value="false" /> <!-- to reduce CPU load we use /aibo_driver/trigger -->
+    <arg name="image" value="/usb_cam/image_raw" />
+  </include>
+  <!-- republish compressed/throttled image data only when /publish_trigger_mongodb_event is published -->
+  <!-- relay /aibo_driver/trigger -> /publish_trigger_mongodb_event to store /usb_cam/image_raw-->
+  <node name="relay_aibo_trigger_to_mongodb_trigger"
+	pkg="topic_tools" type="relay"
+	args="/aibo_driver/hungry_status /publish_trigger_mongodb_event" />
+
+  <!-- aibo data -->
+  <node name="aibo_driver_logger"
+        pkg="jsk_robot_startup" type="mongo_record.py"
+        respawn="true">
+    <rosparam subst_value="true">
+      topics:
+      - /aibo_driver/biting_status
+      - /aibo_driver/body_touched_status
+      - /aibo_driver/found_objects_status
+      - /aibo_driver/hungry_status
+      - /aibo_driver/name_called_status
+      - /aibo_driver/paw_pads_status
+      - /aibo_driver/posture_status
+      - /aibo_driver/sleepy_status
+      - /aibo_driver/voice_command_status
+    </rosparam>
+  </node>
+
+  <!-- store image description -->
+  <node name="store_image_description"
+	pkg="aibo_driver" type="store_image_description.py" >
+    <remap from="image" to="/usb_cam/image_raw/compressed/throttled" />
+  </node>
+  <!-- openai -->
+  <group ns="openai">
+    <node pkg="openai_ros" type="openai_node.py" name="openai" output="screen" >
+      <rosparam command="load" file="$(arg openai_credentials_json)" />
+    </node>
+  </group>  
+  <!-- vqa -->
+  <include file="$(find jsk_perception)/launch/vqa.launch" >
+    <arg name="host" value="133.11.216.90" />
+    <arg name="port" value="9999" />
+    <arg name="run_api" value="false" />
+  </include>
+  <node name="vqa_logger"
+        pkg="jsk_robot_startup" type="mongo_record.py"
+        respawn="true">
+    <rosparam subst_value="true">
+      topics:
+      - /vqa/inference_server/result
+    </rosparam>
+  </node>
+
+  <!-- google chat -->
+  <include file="$(find google_chat_ros)/launch/google_chat.launch" >
+    <arg name="use_helper" default="false" />
+    <arg name="receiving_mode" value="pubsub" />
+    <arg name="google_cloud_credentials_json" value="$(arg google_credentials_json)" />
+    <arg name="project_id" value="jsk-aibo" />
+    <arg name="subscription_id" value="chat-sub" />
+  </include>
+
+  <!-- gdrive_ros -->
+  <include file="$(find gdrive_ros)/launch/gdrive_server.launch" >
+    <arg name="settings_yaml" value="$(arg gdrive_credentials_yaml)" />
+    <arg name="respawn" value="true" />
+    <arg name="node_name" value="gdrive_ros" />
+  </include>
+
+
+</launch>

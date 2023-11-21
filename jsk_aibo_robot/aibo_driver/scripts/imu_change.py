@@ -78,7 +78,9 @@ class accelNode():
                                         msg.linear_acceleration.z]))
         output = self.r.thresholding_algo(data)
         rospy.logdebug_throttle(5, "x:{:8.4f} y:{:8.4f} z:{:8.4f} norm:{:8.4f} {:2}".format(msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z, data, output))
+        # rospy.logdebug("x:{:8.4f} y:{:8.4f} z:{:8.4f} norm:{:8.4f} {:2}".format(msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z, data, output))
 
+        # rospy.logerr([len(self.r.y), self.r.lag, self.r.length])
         if output != 0:
             self.pub.publish()
 
