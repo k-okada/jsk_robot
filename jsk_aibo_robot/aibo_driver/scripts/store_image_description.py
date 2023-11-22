@@ -8,7 +8,7 @@ from jsk_recognition_msgs.msg import VQATaskAction, VQATaskGoal
 def cb(msg):
     goal = VQATaskGoal()
     goal.compressed_image = msg
-    goal.questions = ['what does this image describe?']
+    goal.questions = rospy.get_param('~questions', ['what does this image describe?'])
     # get vqa result
     ac.send_goal(goal)
     ac.wait_for_result()

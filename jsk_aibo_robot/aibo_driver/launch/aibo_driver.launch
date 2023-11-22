@@ -1,8 +1,8 @@
 <launch>
   <arg name="aibo_credentials_json" default="$(find aibo_driver)/auth/aibo_credentials.json" />
   <arg name="imu_lag" default="50" doc="lag for smoothing functions" />
-  <arg name="imu_threshold" default="10.0" doc="standard deviations for signal" />
-  <arg name="imu_influence" default="1.0" doc="between 0 and 1, where 1 is normal influence, 0.5 is half" />
+  <arg name="imu_threshold" default="5.0" doc="standard deviations for signal" />
+  <arg name="imu_influence" default="1.5" doc="between 0 and 1, where 1 is normal influence, 0.5 is half" />
 
   <node pkg="aibo_driver" type="aibo_driver" name="aibo_driver" >
     <param name="aibo_credentials_json" value="$(arg aibo_credentials_json)" />

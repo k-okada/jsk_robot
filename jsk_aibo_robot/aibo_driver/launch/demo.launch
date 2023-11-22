@@ -23,6 +23,10 @@
   <node name="relay_aibo_trigger_to_mongodb_trigger"
 	pkg="topic_tools" type="relay"
 	args="/aibo_driver/hungry_status /publish_trigger_mongodb_event" />
+  <!-- debug code  for abo without /hungy_status -->
+  <!-- <node name="relay_aibo_trigger_to_mongodb_trigger_debug" -->
+  <!-- 	pkg="topic_tools" type="transform" -->
+  <!-- 	args="/aibo_driver/trigger /publish_trigger_mongodb_event aibo_driver/StringStatus 'aibo_driver.msg.StringStatus(header=std_msgs.msg.Header(stamp=rospy.Time.now()))' -\-import std_msgs aibo_driver rospy" /> -->
 
   <!-- aibo data -->
   <node name="aibo_driver_logger"
@@ -46,6 +50,7 @@
   <node name="store_image_description"
 	pkg="aibo_driver" type="store_image_description.py" >
     <remap from="image" to="/usb_cam/image_raw/compressed/throttled" />
+    <rosparam param="questions">["what does this image describe? and what unusual scene can be seen? If this image is  dark,  say  \"none\"."]</rosparam>
   </node>
   <!-- openai -->
   <group ns="openai">
