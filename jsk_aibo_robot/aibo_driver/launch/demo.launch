@@ -50,7 +50,8 @@
   <node name="store_image_description"
 	pkg="aibo_driver" type="store_image_description.py" >
     <remap from="image" to="/usb_cam/image_raw/compressed/throttled" />
-    <rosparam param="questions">["what does this image describe? and what unusual scene can be seen? If this image is  dark,  say  \"none\"."]</rosparam>
+    <rosparam param="_this_alywayw_returns_no_questions">["what does this image describe? and what unusual scene can be seen? If this image is  dark,  say  \"none\"."]</rosparam>
+    <rosparam param="questions">["what does this image describe? and what unusual scene can be seen?"]</rosparam>
   </node>
   <!-- openai -->
   <group ns="openai">
