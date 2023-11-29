@@ -3,7 +3,6 @@
   <arg name="openai_credentials_json" default="$(find aibo_driver)/auth/openai_credentials.json" />
   <arg name="google_credentials_json" default="$(find aibo_driver)/auth/jsk-aibo-37d42e158287.json" />
   <arg name="gdrive_credentials_yaml" default="$(find aibo_driver)/auth/pydrive_settings.yaml" />
-  <param name="robot/name" value="aibo" />
 
   <include file="$(find aibo_driver)/launch/aibo_driver.launch" />
 

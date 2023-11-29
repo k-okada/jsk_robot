@@ -3,6 +3,8 @@
   <arg name="imu_lag" default="50" doc="lag for smoothing functions" />
   <arg name="imu_threshold" default="5.0" doc="standard deviations for signal" />
   <arg name="imu_influence" default="1.5" doc="between 0 and 1, where 1 is normal influence, 0.5 is half" />
+  <param name="robot/type" value="aibo" />
+  <param name="robot/name" value="aibo" />
 
   <node pkg="aibo_driver" type="aibo_driver" name="aibo_driver" >
     <param name="aibo_credentials_json" value="$(arg aibo_credentials_json)" />
