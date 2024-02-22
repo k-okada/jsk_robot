@@ -22,6 +22,11 @@
   <node name="relay_aibo_trigger_to_mongodb_trigger"
 	pkg="topic_tools" type="relay"
 	args="/aibo_driver/hungry_status /publish_trigger_mongodb_event" />
+  <!-- <node pkg="rostopic" type="rostopic" name="periodic_mongodb_trigger" -->
+  <!--       launch-prefix="watch -n 1800" -->
+  <!--       args="pub -1 /publish_trigger_mongodb_event aibo_driver/StringStatus '&quot;'{header: auto, status: \'rostopic pub\'}'&quot;'" /> -->
+  <node pkg="rostopic" type="rostopic" name="periodic_mongodb_trigger"
+        args="pub -s -r 0.001 /publish_trigger_mongodb_event aibo_driver/StringStatus &quot;{header: auto, status: 'rostopic pub'}&quot;" />
   <!-- debug code  for abo without /hungy_status -->
   <!-- <node name="relay_aibo_trigger_to_mongodb_trigger_debug" -->
   <!-- 	pkg="topic_tools" type="transform" -->
