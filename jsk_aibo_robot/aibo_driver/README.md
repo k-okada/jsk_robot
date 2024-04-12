@@ -19,3 +19,23 @@ Use followiing `crontab` settings, each script file are stored in aibo_driver/sc
 # 
 
 ```
+
+## Tips
+
+`mpu6050_driver` settings. Lower pub rate helps CPU usages
+
+```
+--- a/config/mpu_settings.yaml
++++ b/config/mpu_settings.yaml
+@@ -1,18 +1,20 @@
+ # I2C Bus URI used to comunicate with I2C devices (default: "/dev/i2c-1")
+-bus_uri: "/dev/i2c-1"
++bus_uri: "/dev/i2c-0"
+
+ # I2C address of MPU6050 (default: 0x68)
+ mpu_address: 0x68
+
+ # Frequency in Hertz wich IMU data is published (default: 30)
+-pub_rate: 25
++pub_rate: 10
+```
