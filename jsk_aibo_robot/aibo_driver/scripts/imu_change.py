@@ -69,8 +69,8 @@ class accelNode():
                                           rospy.get_param("~lag",30),
                                           rospy.get_param("~threshold", 5.0),
                                           rospy.get_param("~influence", 1.0))
-        self.sub = rospy.Subscriber("/imu/data_raw", Imu, self.callback)
-        self.pub = rospy.Publisher('/aibo_driver/trigger', Empty, queue_size=10)
+        self.sub = rospy.Subscriber("/imu/data_raw", Imu, self.callback, queue_size=1)
+        self.pub = rospy.Publisher('/aibo_driver/trigger', Empty, queue_size=1)
     
     def callback(self, msg):
         data = np.linalg.norm(np.array([msg.linear_acceleration.x,
