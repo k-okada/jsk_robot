@@ -65,10 +65,12 @@ class real_time_peak_detection():
 class accelNode():
     def __init__(self):
         data = [0]*100
-        self.r = real_time_peak_detection(data,
-                                          rospy.get_param("~lag",30),
-                                          rospy.get_param("~threshold", 5.0),
-                                          rospy.get_param("~influence", 1.0))
+        lag = rospy.get_param("~lag",30)
+        threshold = rospy.get_param("~threshold", 5.0)
+        influence = rospy.get_param("~influence", 1.0)
+        self.log_throttle = rospy.get_param("~log_throttle", 5.0)
+        rospy.loginfo("start {} lag:{:8.4f} threshould:{:8.4f} influence:{:8.4f}".format(rospy.get_name(), lag, threshold, influence))
+        self.r = real_time_peak_detection(data, lag, threshold, influence)
         self.sub = rospy.Subscriber("/imu/data_raw", Imu, self.callback, queue_size=1)
         self.pub = rospy.Publisher('/aibo_driver/trigger', Empty, queue_size=1)
     
@@ -77,7 +79,7 @@ class accelNode():
                                         msg.linear_acceleration.y,
                                         msg.linear_acceleration.z]))
         output = self.r.thresholding_algo(data)
-        rospy.logdebug_throttle(5, "x:{:8.4f} y:{:8.4f} z:{:8.4f} norm:{:8.4f} {:2}".format(msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z, data, output))
+        rospy.logdebug_throttle(self.log_throttle, "x:{:8.4f} y:{:8.4f} z:{:8.4f} norm:{:8.4f} {:2}".format(msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z, data, output))
         # rospy.logdebug("x:{:8.4f} y:{:8.4f} z:{:8.4f} norm:{:8.4f} {:2}".format(msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z, data, output))
 
         # rospy.logerr([len(self.r.y), self.r.lag, self.r.length])
