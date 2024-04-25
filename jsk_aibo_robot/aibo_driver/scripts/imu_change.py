@@ -73,7 +73,7 @@ class accelNode():
         self.r = real_time_peak_detection(data, lag, threshold, influence)
         self.sub = rospy.Subscriber("/imu/data_raw", Imu, self.callback, queue_size=1)
         self.pub = rospy.Publisher('/aibo_driver/trigger', Empty, queue_size=1)
-    
+
     def callback(self, msg):
         data = np.linalg.norm(np.array([msg.linear_acceleration.x,
                                         msg.linear_acceleration.y,
@@ -86,14 +86,12 @@ class accelNode():
         if output != 0:
             self.pub.publish()
 
-    
+
 if __name__ == "__main__":
     rospy.init_node('imu_change_node')
     logger = logging.getLogger('rosout')
     logger.setLevel(rospy.impl.rosout._rospy_to_logging_levels[rospy.DEBUG])
 
     node = accelNode()
-    
+
     rospy.spin()
-
-
