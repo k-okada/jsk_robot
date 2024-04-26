@@ -1,8 +1,9 @@
 <launch>
   <arg name="aibo_credentials_json" default="$(find aibo_driver)/auth/aibo_credentials.json" />
-  <arg name="imu_lag" default="50" doc="lag for smoothing functions" />
+  <arg name="imu_lag" default="30" doc="lag for smoothing functions" />
   <arg name="imu_threshold" default="5.0" doc="standard deviations for signal" />
-  <arg name="imu_influence" default="1.5" doc="between 0 and 1, where 1 is normal influence, 0.5 is half" />
+  <arg name="imu_influence" default="1.0" doc="between 0 and 1, where 1 is normal influence, 0.5 is half" />
+  <arg name="imu_log_throttle" default="5.0" doc="period of display log in imu_change.py" />
   <param name="robot/type" value="aibo" />
   <param name="robot/name" value="aibo" />
 
@@ -13,6 +14,7 @@
     <param name="lag" value="$(arg imu_lag)" />
     <param name="threshold" value="$(arg imu_threshold)" />
     <param name="influence" value="$(arg imu_influence)" />
+    <param name="log_throttle" value="$(arg imu_log_throttle)" />
   </node>
 
   <include file="$(find mpu6050_driver)/launch/mpu6050_driver.launch" />
