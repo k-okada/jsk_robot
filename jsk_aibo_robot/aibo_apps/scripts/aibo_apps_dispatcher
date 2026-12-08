@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""aibo_apps_dispatcher: voice-triggered, one-at-a-time app launcher.
+
+Listens on /speech_to_text (speech_recognition_msgs/SpeechRecognitionCandidates
+-- the same topic aibo_driver's speech bridge + ros_speech_recognition
+publish) and matches the recognized transcript against the keyword lists in
+config/apps.yaml. On a match, if no app is currently running, starts that
+app as its own `ros2 run <package> <executable>` (or `ros2 launch <package>
+<launch_file>`) subprocess, and tracks it. Any of `stop_keywords` (or the
+~stop_app service) stops the current app. An app that exits on its own
+(finished, or crashed) is noticed on the next poll and the dispatcher goes
+back to idle automatically -- a crashing app only takes down its own
+process, never the dispatcher or aibo_driver's core bridges.
+
+Minimal app contract: none beyond "is something `ros2 run`/`ros2 launch`
+can start, and exits (or can be SIGINT'd) cleanly." No base class, no
+required message interface -- register it in apps.yaml and it's an app.
+
+Config:
+  ~apps_config (string, default: share/aibo_apps/config/apps.yaml)
+
+Published:
+  ~current_app (std_msgs/String) -- "" when idle, else the running app's name
+
+Services:
+  ~stop_app (std_srvs/srv/Trigger) -- stop whichever app is running
+"""
+
+import subprocess
+import threading
+
+import yaml
+from ament_index_python.packages import get_package_share_directory
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+from speech_recognition_msgs.msg import SpeechRecognitionCandidates
+
+POLL_PERIOD = 1.0  # s, how often to check whether the running app has exited
+STOP_TIMEOUT = 5.0  # s, SIGTERM -> SIGKILL grace period when stopping an app
+
+
+def is_mentioned(spoken_word, keywords):
+    return any(keyword in spoken_word for keyword in keywords)
+
+
+class AiboAppsDispatcher(Node):
+
+    def __init__(self):
+        super().__init__('aibo_apps_dispatcher')
+
+        default_config = get_package_share_directory('aibo_apps') + '/config/apps.yaml'
+        self.declare_parameter('apps_config', default_config)
+        config_path = self.get_parameter('apps_config').value
+
+        with open(config_path) as f:
+            config = yaml.safe_load(f)
+        self._apps = config.get('apps', [])
+        self._stop_keywords = config.get('stop_keywords', [])
+        self.get_logger().info(
+            f"Loaded {len(self._apps)} app(s) from {config_path}: "
+            f"{[a['name'] for a in self._apps]}")
+
+        self._lock = threading.Lock()
+        self._current_app = None  # app dict from self._apps, or None
+        self._process = None  # subprocess.Popen, or None
+
+        self._current_app_pub = self.create_publisher(String, '~/current_app', 1)
+        self._publish_current_app()
+
+        self.create_subscription(
+            SpeechRecognitionCandidates, '/speech_to_text', self._speech_callback, 1)
+        self.create_service(Trigger, '~/stop_app', self._stop_app_callback)
+        self.create_timer(POLL_PERIOD, self._poll_process)
+
+    def _publish_current_app(self):
+        msg = String()
+        msg.data = self._current_app['name'] if self._current_app else ''
+        self._current_app_pub.publish(msg)
+
+    def _poll_process(self):
+        with self._lock:
+            if self._process is not None and self._process.poll() is not None:
+                self.get_logger().info(
+                    f"App '{self._current_app['name']}' exited "
+                    f"(code {self._process.returncode}), back to idle")
+                self._current_app = None
+                self._process = None
+                self._publish_current_app()
+
+    def _speech_callback(self, msg):
+        if not msg.transcript:
+            return
+        spoken_word = msg.transcript[0]
+
+        with self._lock:
+            if self._current_app is not None and is_mentioned(spoken_word, self._stop_keywords):
+                self._stop_current_app_locked()
+                return
+
+            if self._current_app is not None:
+                return  # one app at a time; ignore new triggers until it stops
+
+            for app in self._apps:
+                if is_mentioned(spoken_word, app.get('keywords', [])):
+                    self._start_app_locked(app)
+                    return
+
+    def _start_app_locked(self, app):
+        if 'executable' in app:
+            cmd = ['ros2', 'run', app['package'], app['executable']]
+        elif 'launch_file' in app:
+            cmd = ['ros2', 'launch', app['package'], app['launch_file']]
+        else:
+            self.get_logger().error(f"App '{app['name']}' has neither executable nor launch_file")
+            return
+
+        self.get_logger().info(f"Starting app '{app['name']}': {' '.join(cmd)}")
+        self._process = subprocess.Popen(cmd)
+        self._current_app = app
+        self._publish_current_app()
+
+    def _stop_current_app_locked(self):
+        name = self._current_app['name']
+        self.get_logger().info(f"Stopping app '{name}'")
+        self._process.terminate()
+        try:
+            self._process.wait(timeout=STOP_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            self.get_logger().warn(f"App '{name}' did not exit, killing it")
+            self._process.kill()
+            self._process.wait()
+        self._current_app = None
+        self._process = None
+        self._publish_current_app()
+
+    def _stop_app_callback(self, request, response):
+        with self._lock:
+            if self._current_app is None:
+                response.success = False
+                response.message = 'no app is running'
+            else:
+                self._stop_current_app_locked()
+                response.success = True
+                response.message = 'stopped'
+        return response
+
+
+def main():
+    rclpy.init()
+    node = AiboAppsDispatcher()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        with node._lock:
+            if node._process is not None:
+                node._stop_current_app_locked()
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

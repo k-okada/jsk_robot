@@ -1,0 +1,31 @@
+# Registry of launchable "apps". Add a new app by adding an entry here plus
+# its node (own script in aibo_apps/scripts/, or any other package's
+# executable) -- no code change to the dispatcher itself is needed.
+#
+# name:        unique id, used for logging and the ~current_app topic
+# keywords:    substring match against the recognized speech transcript
+#              (same style as the kashiwagi demo's is_mentioned() helper:
+#              "any(word in spoken_word for word in keywords)")
+# package:     package the executable/launch file lives in
+# executable:  a `ros2 run <package> <executable>` target, OR
+# launch_file: a `ros2 launch <package> <launch_file>` target
+#              (exactly one of executable/launch_file per app)
+apps:
+  - name: example
+    keywords: ["サンプルアプリ", "example app", "test app"]
+    package: aibo_apps
+    executable: example_app
+
+  - name: janken
+    keywords: ["じゃんけん", "ジャンケン", "janken"]
+    package: aibo_apps
+    executable: janken_app
+
+  - name: hi_low
+    keywords: ["ハイアンドロー", "ハイ&ロー", "カードゲーム", "トランプ"]
+    package: aibo_apps
+    executable: hi_low_app
+
+# Keywords that stop whichever app is currently running and return to idle,
+# regardless of which app matched to start it.
+stop_keywords: ["おわり", "終わり", "ストップ", "やめて"]

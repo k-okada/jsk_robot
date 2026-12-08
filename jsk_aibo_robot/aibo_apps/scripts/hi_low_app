@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""hi_low_app: High & Low card-guessing game. aibo "draws" a card (1-13, no
+suits), speaks its number, and asks whether the next card will be higher or
+lower. The streak continues as long as the person guesses right; it ends on
+a wrong guess (or a tie, which counts as a miss, same as the usual game
+rule), or after MAX_STREAK correct guesses. Exits on its own once the game
+ends, which the aibo_apps_dispatcher notices to return to idle.
+
+Registered in config/apps.yaml under the "ハイアンドロー"/"card game"/
+"トランプ" keywords.
+"""
+
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import aibo_apps_common  # noqa: E402
+
+import rclpy
+from rclpy.node import Node
+
+GUESS_KEYWORDS = {
+    'high': ['高い', 'たかい', 'ハイ', 'うえ', '上'],
+    'low': ['低い', 'ひくい', 'ロー', 'した', '下'],
+}
+LISTEN_TIMEOUT = 6.0  # s, per attempt
+MAX_RETRIES = 2  # extra listen attempts if nothing was understood
+MAX_STREAK = 10  # stop and congratulate if the person gets this many right in a row
+
+
+def draw_card():
+    return random.randint(1, 13)
+
+
+class HiLowApp(Node):
+
+    def __init__(self):
+        super().__init__('hi_low_app')
+        self.speaker = aibo_apps_common.Speaker(self)
+        self.listener = aibo_apps_common.SpeechListener(self)
+
+    def play(self):
+        self.speaker.speak("ハイアンドローで遊ぼう！つぎのカードが今より高いか低いか当ててね。")
+
+        current = draw_card()
+        self.speaker.speak("さいしょのカードは {} だよ".format(current))
+
+        streak = 0
+        while streak < MAX_STREAK:
+            guess = None
+            for attempt in range(1 + MAX_RETRIES):
+                self.speaker.speak("つぎは高い？低い？")
+                guess = self.listener.wait_for_match(self, GUESS_KEYWORDS, LISTEN_TIMEOUT)
+                if guess is not None:
+                    break
+                self.speaker.speak("聞こえなかったよ、もういちど教えて")
+
+            if guess is None:
+                self.get_logger().info("no guess understood, ending game")
+                self.speaker.speak("わからなかったから、ここまでにしよう")
+                break
+
+            next_card = draw_card()
+            self.get_logger().info(
+                "current={} guess={} next={}".format(current, guess, next_card))
+
+            if next_card == current:
+                self.speaker.speak("つぎのカードは {} ！同じ数字だから、はずれだよ".format(next_card))
+                break
+
+            actual = 'high' if next_card > current else 'low'
+            if guess == actual:
+                streak += 1
+                self.speaker.speak("つぎのカードは {} ！あたり！{}れんぞく！".format(next_card, streak))
+                current = next_card
+            else:
+                self.speaker.speak("つぎのカードは {} ！はずれ！".format(next_card))
+                break
+
+        if streak >= MAX_STREAK:
+            self.speaker.speak("{}れんぞく達成！すごいね！".format(streak))
+        else:
+            self.speaker.speak("今回は{}れんぞくだったね。またやろう！".format(streak))
+
+
+def main():
+    rclpy.init()
+    node = HiLowApp()
+    try:
+        node.play()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

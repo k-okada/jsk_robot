@@ -1,0 +1,41 @@
+<launch>
+  <!-- Brings up aibo_driver against the aibo-sim-isaac SIM, plus two bridge
+       nodes that fake, from this SIM's own ground truth, cognition-layer
+       data a real aibo's onboard firmware/perception stack would publish
+       but this SIM has no equivalent of:
+
+         - sim_stimulus_bridge.py: converts this SIM's own scripted
+           stimulus events (JSON on /isaac_sim/scenario/stimulus,
+           speech/touch) into stimulation_info/touch_gesture/
+           stimulation_direction.
+         - sim_person_cognizer_bridge.py: converts this SIM's own
+           ground-truth per-person poses (/isaac_sim/manipulable_object/
+           {name}/pose) into person_info (PersonInfoArray), with
+           face_detection_score left nan (no actual face-detection vision
+           pipeline exists here either); this is what makes
+           look_for_face/look_at_interest apply at all in the SIM.
+
+       sim_neck_workaround.py (a 3rd bridge, for
+       /behavior/neck_controller/move_neck) is NOT included here: three
+       different implementations were all confirmed to race against the
+       SIM's own (non-responsive) move_neck server for which one the
+       ActionClient binds its result to, making things worse, not better.
+       BehaviorAPI.look_at_direction calls /control/motion_integrator/
+       look_at directly instead, which needs no bridge at all; see that
+       method's own docstring, and sim_neck_workaround.py's, for the full
+       story.
+
+       Replaces aibo_driver.launch.py (the real robot's bringup) for SIM
+       runs; run this INSTEAD of that file, not alongside it, since both
+       would start a second aibo_driver node under the same name.
+       behavior_manager (behavior_node.py) is deliberately NOT included
+       here either; launch it separately (same as the real robot):
+       `ros2 run aibo_driver behavior_node.py`.
+
+       Run with: ros2 launch aibo_driver sim_bridge.launch.xml
+       (used by `make bridge` in ws_aibo2_humble) -->
+
+  <node pkg="aibo_driver" exec="aibo_driver" name="aibo_driver" output="screen" />
+  <node pkg="aibo_driver" exec="sim_stimulus_bridge.py" name="sim_stimulus_bridge" output="screen" />
+  <node pkg="aibo_driver" exec="sim_person_cognizer_bridge.py" name="sim_person_cognizer_bridge" output="screen" />
+</launch>

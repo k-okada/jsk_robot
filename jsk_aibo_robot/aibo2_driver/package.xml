@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aibo2_driver</name>
+  <version>0.0.0</version>
+  <description>ROS2 driver for the aibo-sdk-based aibo2 robot</description>
+
+  <maintainer email="k-okada@jsk.t.u-tokyo.ac.jp">Kei Okada</maintainer>
+
+  <license>BSD</license>
+
+  <author email="a-ichikura@jsk.imi.i.u-tokyo.ac.jp">Aiko Ichikura</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>motion_controller_msgs</exec_depend>
+  <exec_depend>move_controller_msgs</exec_depend>
+  <!-- posture_bridge.py: /posture_target -> ChangePosture action (sit/stand/
+       lie_down/recover/...) -->
+  <exec_depend>motion_sequencer_msgs</exec_depend>
+  <exec_depend>neck_controller_msgs</exec_depend>
+  <exec_depend>human_info_msgs</exec_depend>
+  <exec_depend>object_info_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+  <!-- extracted_voice -> audio_common_msgs/AudioData bridge, for
+       ros_speech_recognition -->
+  <exec_depend>perception_msgs</exec_depend>
+  <exec_depend>audio_common_msgs</exec_depend>
+  <!-- object_recognition_bridge.py, human_recognition_bridge.py: aibo-sdk
+       perception -> opencv_apps-compatible messages -->
+  <exec_depend>opencv_apps</exec_depend>
+  <!-- speech_recognition_bridge.py: aibo-sdk speech -> ros_speech_recognition-
+       compatible messages -->
+  <exec_depend>speech_recognition_msgs</exec_depend>
+  <!-- audio_play_bridge.py: sound_play-compatible audio playback, routed
+       through aibo-sdk's own audio_ctrl API -->
+  <exec_depend>sound_play_msgs</exec_depend>
+  <exec_depend>audio_interfaces</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <!-- sample/sample_recognition_view.py: head camera feed, republished with
+       recognition overlays drawn on for rqt_image_view -->
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <!-- attention_bridge.py: enables the microphone attention sense at startup -->
+  <exec_depend>attention_msgs</exec_depend>
+  <!-- spinal_reflex_bridge.py: enables/disables spinal reflex at startup -->
+  <exec_depend>spinal_msgs</exec_depend>
+  <!-- idling_motion_bridge.py: enables/disables idling motion at startup -->
+  <exec_depend>motion_sommelier_msgs</exec_depend>
+  <!-- status_dashboard.py: /system/resource_status (cpu/gpu/temp) -->
+  <exec_depend>system_status_msgs</exec_depend>
+  <!-- status_dashboard.py: /cognition/vital_cognizer/vital_info (battery%,
+       main board/charger terminal/charger board/battery cell temperature) -->
+  <exec_depend>vital_msgs</exec_depend>
+  <!-- diagnostics_bridge.py: merges aibo-sdk's own DiagnosticArray/Status
+       topics onto the conventional /diagnostics -->
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <!-- rolls /diagnostics up into /diagnostics_agg for rqt_robot_monitor;
+       launched alongside everything else by aibo2_driver.launch.py -->
+  <exec_depend>diagnostic_aggregator</exec_depend>
+  <!-- not imported by any node here, but resource/aibo2_dashboard.perspective
+       loads rqt_publisher/Publisher as one of its plugins (stock, unmodified) -->
+  <exec_depend>rqt_publisher</exec_depend>
+  <!-- rqt_topic/TopicPlugin, likewise loaded by the perspective, but this
+       one IS a patched build: see ../../../rqt_topic (a sibling package in
+       this workspace, vendored at 1.7.5 plus a save/restore-checked-topics
+       fix) rather than aibo2_driver's own source, so it overlays the stock
+       ros-jazzy-rqt-topic package when this workspace is sourced -->
+  <exec_depend>rqt_topic</exec_depend>
+  <!-- rqt_topic (and rqt_gui_py generally) pull this in transitively already,
+       but it's declared explicitly here too because it's ALSO a patched
+       build: see ../../../rqt/rqt_py_common (vendored at 1.6.4). Fixes
+       get_message_class() silently failing to resolve action-implicit topic
+       types (e.g. ".../_action/feedback"), which otherwise keeps Topic
+       Monitor from subscribing to those topics at all; see
+       ros-visualization/rqt#288 -->
+  <exec_depend>rqt_py_common</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

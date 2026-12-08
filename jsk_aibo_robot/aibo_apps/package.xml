@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>aibo_apps</name>
+  <version>0.0.0</version>
+  <description>
+    Lightweight voice-triggered dispatcher for one-at-a-time interactive
+    "apps" on aibo (janken, singing, card games, ...). See README.md for the
+    design: a registry (config/apps.yaml) maps trigger keywords to a
+    ros2 run/launch target; the dispatcher starts/stops a single app process
+    at a time so a crashing app can't take down aibo_driver's core bridges.
+  </description>
+
+  <maintainer email="k-okada@jsk.t.u-tokyo.ac.jp">Kei Okada</maintainer>
+
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <!-- /speech_to_text trigger source, same message aibo_driver's speech
+       recognition bridge and ros_speech_recognition publish -->
+  <exec_depend>speech_recognition_msgs</exec_depend>
+  <!-- janken_app/hi_low_app: TTS via /openai/audio_speech -->
+  <exec_depend>openai_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

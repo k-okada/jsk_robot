@@ -1,0 +1,344 @@
+{
+  "keys": {},
+  "groups": {
+    "mainwindow": {
+      "keys": {
+        "geometry": {
+          "repr(QByteArray.hex)": "QtCore.QByteArray(b'01d9d0cb000300000000006400000064000008f5000002250000006400000064000008f50000022500000000000000000a280000006400000064000008f500000225')",
+          "type": "repr(QByteArray.hex)",
+          "pretty-print": "     d d   % d d   %    ( d d   %"
+        },
+        "state": {
+          "repr(QByteArray.hex)": "QtCore.QByteArray(b'000000ff00000000fd00000001000000030000089200000194fc0100000006fb0000005e006100690062006f0032005f006400720069007600650072005f005f004100690062006f00440061007300680062006f006100720064005f005f0031005f005f004100690062006f00440061007300680062006f006100720064005500690100000000000002100000021000fffffffb0000005a007200710074005f0069006d006100670065005f0076006900650077005f005f0049006d0061006700650056006900650077005f005f0031005f005f0049006d006100670065005600690065007700570069006400670065007401000002160000019f0000019f00fffffffb0000006a007200710074005f0072006f0062006f0074005f007300740065006500720069006e0067005f005f0052006f0062006f0074005300740065006500720069006e0067005f005f0031005f005f0052006f0062006f0074005300740065006500720069006e00670055006901000003bb000000e8000000e800fffffffb00000058007200710074005f007000750062006c00690073006800650072005f005f005000750062006c00690073006800650072005f005f0031005f005f005000750062006c0069007300680065007200570069006400670065007401000004a90000022e0000022e00fffffffb0000004c007200710074005f0074006f007000690063005f005f0054006f0070006900630050006c007500670069006e005f005f0031005f005f0054006f00700069006300570069006400670065007401000006dd000000ce000000ce00fffffffb00000078007200710074005f00720075006e00740069006d0065005f006d006f006e00690074006f0072005f005f00520075006e00740069006d0065004d006f006e00690074006f0072005f005f0031005f005f00520075006e00740069006d0065004d006f006e00690074006f007200570069006400670065007401000007b1000000e1000000e100ffffff000008920000000000000004000000040000000800000008fc00000001000000030000000100000036004d0069006e0069006d0069007a006500640044006f0063006b00570069006400670065007400730054006f006f006c0062006100720000000000ffffffff0000000000000000')",
+          "type": "repr(QByteArray.hex)",
+          "pretty-print": "                 ^aibo2_driver__AiboDashboard__1__AiboDashboardUi          Zrqt_image_view__ImageView__1__ImageViewWidget          jrqt_robot_steering__RobotSteering__1__RobotSteeringUi          Xrqt_publisher__Publisher__1__PublisherWidget          Lrqt_topic__TopicPlugin__1__TopicWidget          xrqt_runtime_monitor__RuntimeMonitor__1__RuntimeMonitorWidget                            6MinimizedDockWidgetsToolbar        "
+        }
+      },
+      "groups": {
+        "toolbar_areas": {
+          "keys": {
+            "MinimizedDockWidgetsToolbar": {
+              "repr": "8",
+              "type": "repr"
+            }
+          },
+          "groups": {}
+        }
+      }
+    },
+    "pluginmanager": {
+      "keys": {
+        "running-plugins": {
+          "repr": "{'rqt_image_view/ImageView': [1], 'rqt_publisher/Publisher': [1, 2, 3, 4], 'rqt_robot_steering/RobotSteering': [1], 'rqt_runtime_monitor/RuntimeMonitor': [1], 'rqt_topic/TopicPlugin': [1]}",
+          "type": "repr"
+        }
+      },
+      "groups": {
+        "plugin__rqt_image_view__ImageView__1": {
+          "keys": {},
+          "groups": {
+            "dock_widget__ImageViewWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Image View'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "color_scheme": {
+                  "repr": "-1",
+                  "type": "repr"
+                },
+                "dynamic_range": {
+                  "repr": "False",
+                  "type": "repr"
+                },
+                "max_range": {
+                  "repr": "10.0",
+                  "type": "repr"
+                },
+                "mouse_pub_topic": {
+                  "repr": "''",
+                  "type": "repr"
+                },
+                "num_gridlines": {
+                  "repr": "0",
+                  "type": "repr"
+                },
+                "publish_click_location": {
+                  "repr": "False",
+                  "type": "repr"
+                },
+                "rotate": {
+                  "repr": "0",
+                  "type": "repr"
+                },
+                "smooth_image": {
+                  "repr": "False",
+                  "type": "repr"
+                },
+                "toolbar_hidden": {
+                  "repr": "False",
+                  "type": "repr"
+                },
+                "topic": {
+                  "repr": "'/recognition_view/image'",
+                  "type": "repr"
+                },
+                "zoom1": {
+                  "repr": "False",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_robot_steering__RobotSteering__1": {
+          "keys": {},
+          "groups": {
+            "dock_widget__RobotSteeringUi": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Robot Steering'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "stamped": {
+                  "repr": "False",
+                  "type": "repr"
+                },
+                "topic": {
+                  "repr": "'/cmd_vel'",
+                  "type": "repr"
+                },
+                "vw_max": {
+                  "repr": "3.0",
+                  "type": "repr"
+                },
+                "vw_min": {
+                  "repr": "-3.0",
+                  "type": "repr"
+                },
+                "vx_max": {
+                  "repr": "1.0",
+                  "type": "repr"
+                },
+                "vx_min": {
+                  "repr": "-1.0",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_runtime_monitor__RuntimeMonitor__1": {
+          "keys": {},
+          "groups": {
+            "dock_widget__RuntimeMonitorWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Runtime Monitor'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_topic__TopicPlugin__1": {
+          "keys": {},
+          "groups": {
+            "dock_widget__TopicWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Topic Monitor'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "tree_widget_header_state": {
+                  "repr(QByteArray.hex)": "QtCore.QByteArray(b'000000ff00000000000000010000000000000005010000000000000000000000062000000001000000050000006800000509000000060101000100000000000000000600000068ffffffff000000810000000300000006000002380000000100000003000001d900000001000000030000006300000001000000030000002d0000000100000003000000680000000100000003000000000000000100000003000003e80000000068')",
+                  "type": "repr(QByteArray.hex)",
+                  "pretty-print": "                      h                                                            h"
+                },
+                "checked_topics": {
+                  "repr": "\"['/speech_to_text', '/cognition/stimulation_cognizer/stimulation_info', '/intention/ego/decision', '/cognition/body_state_cognizer/body_state']\"",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_publisher__Publisher__1": {
+          "keys": {},
+          "groups": {
+            "dock_widget__PublisherWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Posture'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "publishers": {
+                  "repr": "'[{\\'topic_name\\': \\'/posture_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/posture_target/data\\': \"\\'Sit\\'\"}}, {\\'topic_name\\': \\'/posture_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/posture_target/data\\': \"\\'Stand\\'\"}}, {\\'topic_name\\': \\'/posture_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/posture_target/data\\': \"\\'LieDown\\'\"}}, {\\'topic_name\\': \\'/posture_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/posture_target/data\\': \"\\'Beg\\'\"}}, {\\'topic_name\\': \\'/posture_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/posture_target/data\\': \"\\'Recovery\\'\"}}]'",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_publisher__Publisher__2": {
+          "keys": {},
+          "groups": {
+            "dock_widget__PublisherWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Locomotion'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "publishers": {
+                  "repr": "\"[{'topic_name': '/control/motion_integrator/move_go_straight', 'type_name': 'motion_controller_msgs/msg/MoveGoStraight', 'rate': 1.0, 'enabled': False, 'expressions': {'/control/motion_integrator/move_go_straight/distance': '1.0', '/control/motion_integrator/move_go_straight/speed': '0.3'}}, {'topic_name': '/control/motion_integrator/move_go_straight', 'type_name': 'motion_controller_msgs/msg/MoveGoStraight', 'rate': 1.0, 'enabled': False, 'expressions': {'/control/motion_integrator/move_go_straight/distance': '-1.0', '/control/motion_integrator/move_go_straight/speed': '0.3'}}, {'topic_name': '/control/motion_integrator/move_turn_gravity', 'type_name': 'motion_controller_msgs/msg/MoveTurnGravity', 'rate': 1.0, 'enabled': False, 'expressions': {'/control/motion_integrator/move_turn_gravity/degree': '90.0', '/control/motion_integrator/move_turn_gravity/speed': '60.0'}}, {'topic_name': '/control/motion_integrator/move_turn_gravity', 'type_name': 'motion_controller_msgs/msg/MoveTurnGravity', 'rate': 1.0, 'enabled': False, 'expressions': {'/control/motion_integrator/move_turn_gravity/degree': '-90.0', '/control/motion_integrator/move_turn_gravity/speed': '60.0'}}, {'topic_name': '/control/motion_integrator/stop', 'type_name': 'motion_controller_msgs/msg/Stop', 'rate': 1.0, 'enabled': False, 'expressions': {}}, {'topic_name': '/control/motion_integrator/stop', 'type_name': 'motion_controller_msgs/msg/Stop', 'rate': 1.0, 'enabled': False, 'expressions': {'/control/motion_integrator/stop/mode': '1'}}]\"",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_publisher__Publisher__3": {
+          "keys": {},
+          "groups": {
+            "dock_widget__PublisherWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Interaction'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "publishers": {
+                  "repr": "'[{\\'topic_name\\': \\'/approach_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/approach_target/data\\': \"\\'Person\\'\"}}, {\\'topic_name\\': \\'/approach_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/approach_target/data\\': \"\\'\\'\"}}, {\\'topic_name\\': \\'/approach_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/approach_target/data\\': \"\\'aibo_pinkball\\'\"}}, {\\'topic_name\\': \\'/approach_target\\', \\'type_name\\': \\'std_msgs/msg/String\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/approach_target/data\\': \"\\'aii_charging_stand\\'\"}}, {\\'topic_name\\': \\'/look_at_point\\', \\'type_name\\': \\'geometry_msgs/msg/PointStamped\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/look_at_point/header/frame_id\\': \"\\'base_link\\'\", \\'/look_at_point/point/x\\': \\'0.5\\', \\'/look_at_point/point/y\\': \\'0.0\\', \\'/look_at_point/point/z\\': \\'0.0\\'}}, {\\'topic_name\\': \\'/look_at_point\\', \\'type_name\\': \\'geometry_msgs/msg/PointStamped\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/look_at_point/header/frame_id\\': \"\\'base_link\\'\", \\'/look_at_point/point/x\\': \\'0.3\\', \\'/look_at_point/point/y\\': \\'0.3\\', \\'/look_at_point/point/z\\': \\'0.0\\'}}, {\\'topic_name\\': \\'/look_at_point\\', \\'type_name\\': \\'geometry_msgs/msg/PointStamped\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/look_at_point/header/frame_id\\': \"\\'base_link\\'\", \\'/look_at_point/point/x\\': \\'0.3\\', \\'/look_at_point/point/y\\': \\'-0.3\\', \\'/look_at_point/point/z\\': \\'0.0\\'}}]'",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        },
+        "plugin__rqt_publisher__Publisher__4": {
+          "keys": {},
+          "groups": {
+            "dock_widget__PublisherWidget": {
+              "keys": {
+                "dock_widget_title": {
+                  "repr": "'Audio'",
+                  "type": "repr"
+                },
+                "dockable": {
+                  "repr": "True",
+                  "type": "repr"
+                },
+                "parent": {
+                  "repr": "None",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            },
+            "plugin": {
+              "keys": {
+                "publishers": {
+                  "repr": "'[{\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'bark\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_bark_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'whine\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_whine_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'yap\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_yap_%d\\' % i\"}}, {\\'topic_name\\': \\'/robotsound\\', \\'type_name\\': \\'sound_play_msgs/msg/SoundRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/robotsound/sound\\': \\'0\\', \\'/robotsound/command\\': \\'1\\', \\'/robotsound/arg\\': \"\\'bark\\'\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'breath\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_breath_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'cheer\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_cheer_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'drinkWater\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_drinkWater_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'eatCookie\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_eatCookie_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'eatDryFood\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_eatDryFood_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'eatNoodle\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_eatNoodle_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'eatPear\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_eatPear_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'eatWetFood\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_eatWetFood_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'epiphany\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_epiphany_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'marking\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_marking_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'sniff\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_sniff_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'happyBirthday\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_happyBirthday_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'barkHappy\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_test_barkHappy_%d\\' % i\"}}, {\\'topic_name\\': \\'/system/audio_ctrl/play\\', \\'type_name\\': \\'audio_interfaces/msg/PlayRequest\\', \\'rate\\': 1.0, \\'enabled\\': False, \\'expressions\\': {\\'/system/audio_ctrl/play/category\\': \"\\'growl\\'\", \\'/system/audio_ctrl/play/request_id\\': \"\\'rqt_growl_%d\\' % i\"}}]'",
+                  "type": "repr"
+                }
+              },
+              "groups": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

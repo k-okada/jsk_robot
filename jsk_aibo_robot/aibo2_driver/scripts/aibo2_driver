@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""aibo2_driver: the single entry point for this package's whole ROS2 node
+set -- one process, one executable, composed from the individual Node
+classes under src/aibo2_driver/ (every *_bridge.py module), so there's
+exactly one place (this file) that starts or stops aibo2_driver, instead of
+one ros2 run/launch entry per bridge.
+
+A MultiThreadedExecutor is used (not the default single-threaded spin())
+because several of these nodes make blocking calls from within a callback
+(wait_for_service/wait_for_server with a timeout -- see language_bridge's
+_switch_language, nav2_bridge's _on_goal_pose, and audio_play_bridge's
+_play_bytes): with a single-threaded executor, one such call stalls every
+other node's callback processing for the whole timeout window.
+
+main() spins manually (spin_once in a loop) instead of calling
+executor.spin() directly, so that an unhandled exception from any one
+node's callback (a bug in that bridge alone) is logged and the loop just
+continues, instead of propagating out of spin() and killing this whole
+process -- which would silently take all twelve nodes down together.
+Confirmed this is a real failure mode, not a hypothetical one: a
+cmd_vel_bridge AttributeError once did exactly this (process exited,
+code 1), stopping object/human recognition and audio playback along
+with it, with nothing in the log pointing at cmd_vel_bridge as the actual
+cause.
+"""
+
+import os
+import time
+import traceback
+
+import rclpy
+from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+
+from aibo2_driver.cmd_vel_bridge import CmdVelBridge
+from aibo2_driver.nav2_bridge import Nav2Bridge
+from aibo2_driver.approach_bridge import ApproachBridge
+from aibo2_driver.posture_bridge import PostureBridge
+from aibo2_driver.look_at_bridge import LookAtBridge
+from aibo2_driver.language_bridge import LanguageBridge
+from aibo2_driver.attention_bridge import AttentionBridge
+from aibo2_driver.spinal_reflex_bridge import SpinalReflexBridge
+from aibo2_driver.idling_motion_bridge import IdlingMotionBridge
+from aibo2_driver.battery_watchdog import BatteryWatchdog
+from aibo2_driver.voice_audio_bridge import VoiceAudioBridge
+from aibo2_driver.object_recognition_bridge import ObjectRecognitionBridge
+from aibo2_driver.human_recognition_bridge import HumanRecognitionBridge
+from aibo2_driver.speech_recognition_bridge import SpeechRecognitionBridge
+from aibo2_driver.audio_play_bridge import AudioPlayBridge
+from aibo2_driver.diagnostics_bridge import DiagnosticsBridge
+
+NODE_CLASSES = [
+    CmdVelBridge,
+    Nav2Bridge,
+    ApproachBridge,
+    PostureBridge,
+    LookAtBridge,
+    LanguageBridge,
+    AttentionBridge,
+    SpinalReflexBridge,
+    IdlingMotionBridge,
+    BatteryWatchdog,
+    VoiceAudioBridge,
+    ObjectRecognitionBridge,
+    HumanRecognitionBridge,
+    SpeechRecognitionBridge,
+    AudioPlayBridge,
+    DiagnosticsBridge,
+]
+
+
+# Seconds to sleep between each bridge's construction, so their DDS
+# participants join over a few seconds instead of all ~16 within under one
+# second. A ROS2 "discovery storm" (many participants joining at once
+# saturating multicast discovery traffic) is a documented phenomenon, and
+# this workspace observed it directly: a 30-participant restart burst left
+# even a brand-new, otherwise-idle status_dashboard.py node unable to
+# receive any data for minutes afterward, while a long-lived participant
+# kept receiving the same data the whole time -- so the data wasn't
+# actually lost, new participants just couldn't discover it. Staggering
+# construction spreads the discovery traffic this process itself
+# generates, at the cost of ~STAGGER_SEC * len(NODE_CLASSES) extra startup
+# time.
+#
+# Overridable via AIBO2_DRIVER_STAGGER_SEC (no rebuild needed) so the
+# value can be swept to find how low it can go before the storm symptoms
+# return.
+STAGGER_SEC = float(os.environ.get('AIBO2_DRIVER_STAGGER_SEC', '0.2'))
+
+
+def main():
+    rclpy.init()
+    nodes = []
+    for cls in NODE_CLASSES:
+        nodes.append(cls())
+        time.sleep(STAGGER_SEC)
+    executor = MultiThreadedExecutor()
+    for node in nodes:
+        executor.add_node(node)
+    logger = nodes[0].get_logger()
+    try:
+        while rclpy.ok():
+            try:
+                executor.spin_once(timeout_sec=1.0)
+            except (KeyboardInterrupt, ExternalShutdownException):
+                break
+            except Exception:
+                logger.error(
+                    'unhandled exception in a node callback -- continuing '
+                    '(see traceback below; this would otherwise have killed '
+                    'every bridge in this process, not just the one at fault)',
+                    throttle_duration_sec=1.0)
+                logger.error(traceback.format_exc(), throttle_duration_sec=1.0)
+    finally:
+        for node in nodes:
+            node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

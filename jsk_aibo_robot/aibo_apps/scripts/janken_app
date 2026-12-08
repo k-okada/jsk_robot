@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""janken_app: rock-paper-scissors (じゃんけん) against the person talking to
+aibo. 3 rounds; each round aibo picks its own hand, speaks it, then listens
+on /speech_to_text for the person's spoken hand (グー/チョキ/パー) within a
+few seconds. Exits on its own once the match is decided, which the
+aibo_apps_dispatcher notices to return to idle.
+
+Registered in config/apps.yaml under the "じゃんけん"/"janken" keywords.
+"""
+
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import aibo_apps_common  # noqa: E402
+
+import rclpy
+from rclpy.node import Node
+
+HANDS = ['goo', 'choki', 'par']
+HAND_JP = {'goo': 'グー', 'choki': 'チョキ', 'par': 'パー'}
+HAND_KEYWORDS = {
+    'goo': ['グー', 'ぐー'],
+    'choki': ['チョキ', 'ちょき'],
+    'par': ['パー', 'ぱー'],
+}
+BEATS = {('goo', 'choki'), ('choki', 'par'), ('par', 'goo')}  # (winner, loser)
+ROUNDS = 3
+LISTEN_TIMEOUT = 6.0  # s, per attempt
+MAX_RETRIES = 2  # extra listen attempts if nothing was understood
+
+
+def judge(robot_hand, human_hand):
+    if robot_hand == human_hand:
+        return 'draw'
+    return 'robot' if (robot_hand, human_hand) in BEATS else 'human'
+
+
+class JankenApp(Node):
+
+    def __init__(self):
+        super().__init__('janken_app')
+        self.speaker = aibo_apps_common.Speaker(self)
+        self.listener = aibo_apps_common.SpeechListener(self)
+        self.robot_score = 0
+        self.human_score = 0
+
+    def play(self):
+        self.speaker.speak("じゃんけんしよう！３回勝負だよ。")
+
+        for round_no in range(1, ROUNDS + 1):
+            self._play_round(round_no)
+
+        if self.robot_score > self.human_score:
+            self.speaker.speak("ぼくの勝ちだったね！また遊ぼう！")
+        elif self.robot_score < self.human_score:
+            self.speaker.speak("きみの勝ちだったね！つよいね！")
+        else:
+            self.speaker.speak("ひきわけだったね！")
+
+    def _play_round(self, round_no):
+        robot_hand = random.choice(HANDS)
+        self.speaker.speak("さいしょは グー、じゃんけん ぽん！ぼくは{}！".format(HAND_JP[robot_hand]))
+
+        human_hand = None
+        for attempt in range(1 + MAX_RETRIES):
+            self.speaker.speak("きみは何を出した？")
+            human_hand = self.listener.wait_for_match(self, HAND_KEYWORDS, LISTEN_TIMEOUT)
+            if human_hand is not None:
+                break
+            self.speaker.speak("聞こえなかったよ、もういちど教えて")
+
+        if human_hand is None:
+            self.get_logger().info("round {}: no human hand understood, skipping".format(round_no))
+            self.speaker.speak("わからなかったから、このかいはなしにしよう")
+            return
+
+        result = judge(robot_hand, human_hand)
+        self.get_logger().info(
+            "round {}: robot={} human={} -> {}".format(round_no, robot_hand, human_hand, result))
+        if result == 'draw':
+            self.speaker.speak("あいこだね！")
+        elif result == 'robot':
+            self.robot_score += 1
+            self.speaker.speak("ぼくの勝ち！")
+        else:
+            self.human_score += 1
+            self.speaker.speak("きみの勝ち！")
+
+
+def main():
+    rclpy.init()
+    node = JankenApp()
+    try:
+        node.play()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

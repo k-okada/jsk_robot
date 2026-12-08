@@ -1,0 +1,48 @@
+# Analyzers config for diagnostic_aggregator, grouping diagnostics_bridge's
+# merged /diagnostics into a tree for rqt_robot_monitor (which reads
+# /diagnostics_agg -- diagnostic_aggregator's output, not /diagnostics
+# itself).
+#
+# Verified live against ros-jazzy-diagnostic-aggregator (4.2.7), two gotchas:
+# 1) analyzer entries go directly under ros__parameters, as siblings of
+#    `path` -- NOT nested under an extra `analyzers:` key (that extra
+#    nesting is what the ROS1-era docs/tutorials show, and is wrong here).
+# 2) the top-level YAML key MUST be the node's actual name, `analyzers`
+#    -- NOT the executable name `aggregator_node` (`ros2 run
+#    diagnostic_aggregator aggregator_node` runs a node that calls itself
+#    `analyzers`; the executable and node names just happen to differ).
+#    Get either of these wrong and the params silently don't apply to the
+#    running node at all -- zero analyzers get created (confirmed via
+#    `ros2 run ... --ros-args --params-file ...`'s own startup log: "Retrieved
+#    N parameter(s)" stays a small constant regardless of this file's
+#    content), so every single diagnostic item falls through to the
+#    aggregator's own built-in "Other" bucket, which logs a
+#    "Group '' doesn't contain any analyzers, can't match" WARNING for each
+#    one. Compare /opt/ros/jazzy/share/diagnostic_aggregator/
+#    example_analyzers.yaml (works out of the box) if this breaks again.
+#
+# Run with:
+#   ros2 run diagnostic_aggregator aggregator_node --ros-args \
+#     --params-file config/diagnostic_analyzers.yaml
+analyzers:
+  ros__parameters:
+    path: aibo2
+    behavior:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Behavior
+      contains: ['autonomy', 'navigation', 'object_approach', 'move_controller status']
+    sensors:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Sensors
+      contains: ['head_camera', 'head_depth_sensor', 'head_imu']
+    sensor_bridge:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Sensor Bridge
+      startswith: ['sensor_bridge/']
+    status:
+      type: diagnostic_aggregator/GenericAnalyzer
+      path: Status
+      contains: ['cpu usage', 'gpu usage', 'throttled', 'temperature soc',
+                 'temperature main_board', 'temperature charger_terminal',
+                 'temperature charger_board', 'temperature battery',
+                 'battery', 'subsystems']
